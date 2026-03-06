@@ -1,0 +1,37 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model user_profiles {
+  user_id        String   @id @db.Uuid
+  goal           String   @db.VarChar(20)
+  experience     String   @db.VarChar(20)
+  daysPerWeek    Int
+  sessionLength  Int
+  equipment      String   @db.VarChar(20)
+  injuries       String?
+  preferredSplit String   @db.VarChar(20)
+  updated_at     DateTime @default(now())
+}
+
+model training_plans {
+  id         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  user_id    String   @db.Uuid
+  plan_json  Json
+  plan_text  String
+  created_at DateTime @default(now())
+  version    Int      @default(1)
+
+  @@index([user_id], map: "idx_training_plans_user_id")
+}
